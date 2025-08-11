@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Monitoring Kandang Ayam</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh; /* Changed from min-height to height */
+            margin: 0;
+            padding: 10px;
+            overflow: hidden; /* Prevent scrolling */
+        }
+
+        .container {
+            max-width: 100%;
+            width: 100%;
+            height: 100%; /* Ensure container fills viewport height */
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            grid-template-rows: auto 1fr; /* Add a row for the bottom section */
+            gap: 15px; /* Reduced gap */
+            padding: 0 10px;
+        }
+
+        .left-panel {
+            grid-row: 1 / span 2; /* Span both rows */
+            display: flex;
+            flex-direction: column;
+            gap: 15px; /* Reduced gap */
+        }
+
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px; /* Reduced gap */
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+            border-radius: 15px;
+            padding: 20px 30px; /* Reduced padding */
+            display: flex;
+            align-items: center;
+            gap: 20px; /* Reduced gap */
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .mascot {
+            width: 60px; /* Reduced size */
+            height: 60px; /* Reduced size */
+            background: linear-gradient(135deg, #f1c40f 0%, #f39c12 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px; /* Reduced size */
+            flex-shrink: 0;
+        }
+
+        .header-content {
+            flex: 1;
+        }
+
+        .header-title {
+            font-size: 22px; /* Reduced font size */
+            font-weight: bold;
+            color: #f39c12;
+            margin-bottom: 3px;
+        }
+
+        .header-subtitle {
+            font-size: 14px; /* Reduced font size */
+            color: #bdc3c7;
+        }
+
+        .header-subtitle .highlight {
+            color: #3498db;
+        }
+
+        .time-display {
+            font-size: 28px; /* Reduced font size */
+            font-weight: bold;
+            color: #ecf0f1;
+        }
+
+        /* Stats Cards */
+        .stats-section {
+            background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+            border-radius: 15px;
+            padding: 15px; /* Reduced padding */
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .stats-title {
+            font-size: 20px; /* Reduced font size */
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #ecf0f1;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px; /* Reduced gap */
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #4a5f7a 0%, #3d4f66 100%);
+            border-radius: 10px; /* Reduced border radius */
+            padding: 15px; /* Reduced padding */
+            text-align: center;
+            border: 2px solid #5a6c7d;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            font-size: 20px; /* Reduced font size */
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .stat-card:nth-child(1) .stat-icon {
+            color: #e74c3c;
+        }
+
+        .stat-card:nth-child(2) .stat-icon {
+            color: #9b59b6;
+        }
+
+        .stat-card:nth-child(3) .stat-icon {
+            color: #3498db;
+        }
+
+        .stat-label {
+            font-size: 12px; /* Reduced font size */
+            color: #bdc3c7;
+            margin-bottom: 3px;
+        }
+
+        .stat-value {
+            font-size: 22px; /* Reduced font size */
+            font-weight: bold;
+            color: #ecf0f1;
+        }
+
+        /* Bottom Cards */
+        .bottom-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px; /* Reduced gap */
+            flex: 1;
+        }
+
+        .info-card {
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .light-card {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        }
+
+        .altitude-card {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            border: 2px solid #4a5f7a;
+        }
+
+        .temperature-card {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            text-align: center;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 5px; /* Reduced gap */
+            margin-bottom: 5px;
+        }
+
+        .card-icon {
+            font-size: 18px;
+        }
+
+        .card-title {
+            font-size: 14px; /* Reduced font size */
+            font-weight: bold;
+        }
+
+        .card-status {
+            font-size: 10px;
+            opacity: 0.8;
+        }
+
+        .card-value {
+            font-size: 26px; /* Reduced font size */
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .temperature-value {
+            font-size: 36px; /* Reduced font size */
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .temperature-status {
+            background: #27ae60;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 5px;
+        }
+
+        .temperature-recommendation {
+            font-size: 10px;
+            opacity: 0.9;
+        }
+
+        /* Right Panel */
+        .chart-card {
+            background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            flex: 1;
+        }
+
+        .chart-title {
+            font-size: 16px; /* Reduced font size */
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .legend-color {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+        }
+
+        .legend-temp {
+            background: #f39c12;
+        }
+
+        .legend-humidity {
+            background: #3498db;
+        }
+
+        .legend-pressure {
+            background: #e74c3c;
+        }
+
+        /* --- CHART STYLES (NEW) --- */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 150px; /* Reduced height */
+            padding: 5px;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .control-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #ecf0f1;
+        }
+
+        .control-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            margin-bottom: 5px;
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .control-item:hover {
+            transform: translateX(5px);
+        }
+
+        .control-fan {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+
+        .control-pump {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        }
+
+        .control-feed {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        }
+
+        .control-info {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .control-icon {
+            font-size: 18px;
+        }
+
+        .control-details h4 {
+            font-size: 14px;
+            margin-bottom: 1px;
+        }
+
+        .control-details p {
+            font-size: 10px;
+            opacity: 0.8;
+        }
+
+        .control-button {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .control-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto 1fr;
+                height: auto;
+                overflow-y: auto;
+            }
+            .left-panel {
+                grid-row: auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .bottom-section {
+                grid-template-columns: 1fr;
+            }
+
+            .header-title {
+                font-size: 20px;
+            }
+
+            .time-display {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="left-panel">
+            <div class="header">
+                <div class="mascot">🐓</div>
+                <div class="header-content">
+                    <h1 class="header-title">DASHBOARD MONITORING KANDANG AYAM</h1>
+                    <p class="header-subtitle">Selamat Datang! <span class="highlight">Ayam Sehat, Telurpun Lezat!</span></p>
+                </div>
+                <div class="time-display" id="current-time">13:41:30</div>
+            </div>
+
+            <div class="stats-section">
+                <h2 class="stats-title">Kandangku</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-icon">🐔</span>
+                        <div class="stat-label">Jumlah Ayam</div>
+                        <div class="stat-value">3200 ekor</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon">🌾</span>
+                        <div class="stat-label">Jumlah Pakan</div>
+                        <div class="stat-value">510 Kg</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon">💧</span>
+                        <div class="stat-label">Air Minum</div>
+                        <div class="stat-value">180 L</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bottom-section">
+                <div class="info-card light-card">
+                    <div class="card-header">
+                        <span class="card-icon">💡</span>
+                        <div>
+                            <div class="card-title">Intensitas Cahaya</div>
+                            <div class="card-status">Status Lampu: MENYALA ⚙</div>
+                        </div>
+                    </div>
+                    <div class="card-value">48699 Lux</div>
+                </div>
+
+                <div class="info-card altitude-card">
+                    <div class="card-header">
+                        <span class="card-icon">🏔</span>
+                        <div>
+                            <div class="card-title">Ketinggian Lokasi</div>
+                            <div class="card-status">Dari permukaan laut</div>
+                        </div>
+                    </div>
+                    <div class="card-value">452.8 mdpl</div>
+                </div>
+
+                <div class="info-card temperature-card">
+                    <div class="card-header">
+                        <span class="card-icon">🌡</span>
+                        <div class="card-title">Suhu Kandang</div>
+                    </div>
+                    <div class="temperature-status">Status: IDEAL</div>
+                    <div class="temperature-value">27.6°C</div>
+                    <div class="temperature-recommendation">Rekomendasi: 24-30°C untuk ayam petelur</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="chart-card">
+                <h3 class="chart-title">📊 Grafik Suhu & Kelembapan</h3>
+                <div class="chart-legend">
+                    <div class="legend-item">
+                        <div class="legend-color legend-temp"></div>
+                        <span>Suhu (°C)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color legend-humidity"></div>
+                        <span>Kelembapan (%)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color legend-pressure"></div>
+                        <span>Tekanan (hPa)</span>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="sensorChart"></canvas>
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <h3 class="control-title">Kontrol Peralatan</h3>
+
+                <div class="control-item control-fan">
+                    <div class="control-info">
+                        <span class="control-icon">🌀</span>
+                        <div class="control-details">
+                            <h4>Kipas</h4>
+                            <p>Status: 🔴 Mati</p>
+                        </div>
+                    </div>
+                    <button class="control-button">🔴 Nyalakan</button>
+                </div>
+
+                <div class="control-item control-pump">
+                    <div class="control-info">
+                        <span class="control-icon">💧</span>
+                        <div class="control-details">
+                            <h4>Pompa</h4>
+                            <p>Status: 🔴 Mati</p>
+                        </div>
+                    </div>
+                    <button class="control-button">🔴 Nyalakan</button>
+                </div>
+
+                <div class="control-item control-feed">
+                    <div class="control-info">
+                        <span class="control-icon">🌾</span>
+                        <div class="control-details">
+                            <h4>Pakan</h4>
+                            <p>Status: 🔴 Mati</p>
+                        </div>
+                    </div>
+                    <button class="control-button">🔴 Nyalakan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', (event) => {
+            // Update time every second
+            function updateTime() {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('id-ID', {
+                    hour12: false,
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+                document.getElementById('current-time').textContent = timeString;
+            }
+
+            // Update time immediately and then every second
+            updateTime();
+            setInterval(updateTime, 1000);
+
+            // Add click functionality to control buttons
+            document.querySelectorAll('.control-button').forEach(button => {
+                button.addEventListener('click', function () {
+                    const isOn = this.textContent.includes('Matikan');
+                    if (isOn) {
+                        this.textContent = '🔴 Nyalakan';
+                        this.previousElementSibling.querySelector('p').textContent = 'Status: 🔴 Mati';
+                    } else {
+                        this.textContent = '🟢 Matikan';
+                        this.previousElementSibling.querySelector('p').textContent = 'Status: 🟢 Hidup';
+                    }
+                });
+            });
+
+            // --- CHART.JS SCRIPT ---
+            const ctx = document.getElementById('sensorChart').getContext('2d');
+            const sensorChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['13:32', '13:33', '13:34', '13:35', '13:36'], // Contoh label waktu
+                    datasets: [{
+                        label: 'Suhu (°C)',
+                        data: [27.5, 27.6, 27.4, 27.8, 27.7], // Contoh data suhu
+                        borderColor: '#f39c12',
+                        backgroundColor: 'rgba(243, 156, 18, 0.2)',
+                        fill: true,
+                        tension: 0.4
+                    }, {
+                        label: 'Kelembapan (%)',
+                        data: [65, 64, 66, 65, 67], // Contoh data kelembaban
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                        fill: true,
+                        tension: 0.4
+                    }, {
+                        label: 'Tekanan (hPa)',
+                        data: [1010, 1012, 1011, 1013, 1012], // Contoh data tekanan
+                        borderColor: '#e74c3c',
+                        backgroundColor: 'rgba(231, 76, 60, 0.2)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: '#bdc3c7'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: '#bdc3c7'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false // Menghilangkan legend default Chart.js karena sudah ada legend kustom di HTML
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
